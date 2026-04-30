@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Atmospheric Water Generator Dashboard</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="dashboard-wrapper">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>AWG Monitor</h2>
+                <div class="status-indicator">
+                    <span id="connection-status" class="status-dot connecting"></span>
+                    <span id="status-text">Connecting...</span>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <button class="nav-btn active" data-target="features-page">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+                    Features
+                </button>
+                <button class="nav-btn" data-target="graphs-page">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+                    Analysis Graphs
+                </button>
+            </nav>
+            <div class="sidebar-footer">
+                <p>System Online</p>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- PAGE 1: Features (Instruments) -->
+            <div id="features-page" class="page active">
+                <header class="page-header">
+                    <h1>Real-time Monitoring</h1>
+                    <p>Live system performance and environmental readings</p>
+                </header>
+
+                <h2 class="section-title">System Performance (Key Outputs)</h2>
+                <section class="instrument-grid primary-outputs">
+                    <!-- Efficiency: Speedometer -->
+                    <div class="instrument-card highlight" id="card-efficiency">
+                        <h3 class="inst-label">Efficiency</h3>
+                        <div class="gauge-wrap">
+                            <svg class="arc-gauge-svg" viewBox="0 0 160 100" xmlns="http://www.w3.org/2000/svg">
+                                <!-- zones: low/med/high -->
+                                <path d="M 15 95 A 65 65 0 0 1 55 30" fill="none" stroke="rgba(239,68,68,0.4)" stroke-width="12" stroke-linecap="butt"/>
+                                <path d="M 55 30 A 65 65 0 0 1 105 30" fill="none" stroke="rgba(234,179,8,0.4)" stroke-width="12" stroke-linecap="butt"/>
+                                <path d="M 105 30 A 65 65 0 0 1 145 95" fill="none" stroke="rgba(16,185,129,0.4)" stroke-width="12" stroke-linecap="butt"/>
+                                <!-- colored progress -->
+                                <path d="M 15 95 A 65 65 0 0 1 145 95" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="12" stroke-linecap="round"/>
+                                <path id="arc-efficiency" d="M 15 95 A 65 65 0 0 1 145 95" fill="none" stroke="url(#effGrad)" stroke-width="12" stroke-linecap="round"
+                                      stroke-dasharray="204" stroke-dashoffset="204"/>
+                                <circle cx="80" cy="95" r="6" fill="#10b981"/>
+                                <line id="needle-efficiency" x1="80" y1="95" x2="80" y2="35" stroke="#10b981" stroke-width="2.5" stroke-linecap="round"
+                                      transform="rotate(-90 80 95)"/>
+                                <!-- Scale labels along the arc -->
+                                <text x="12" y="98" fill="rgba(255,255,255,0.7)" font-size="10" font-weight="bold">0</text>
+                                <text x="25" y="52" fill="rgba(255,255,255,0.7)" font-size="10" font-weight="bold">25</text>
+                                <text x="75" y="22" fill="rgba(255,255,255,0.7)" font-size="10" font-weight="bold">50</text>
+                                <text x="125" y="52" fill="rgba(255,255,255,0.7)" font-size="10" font-weight="bold">75</text>
+                                <text x="138" y="98" fill="rgba(255,255,255,0.7)" font-size="10" font-weight="bold">100</text>
+                                <defs>
+                                    <linearGradient id="effGrad" x1="0" y1="0" x2="1" y2="0">
+                                        <stop offset="0%" stop-color="#ef4444"/>
+                                        <stop offset="50%" stop-color="#eab308"/>
+                                        <stop offset="100%" stop-color="#10b981"/>
+                                    </linearGradient>
+                                </defs>
+                            </svg>
+                        </div>
+                        <div class="inst-value"><span id="val-efficiency">--</span><span class="unit">%</span></div>
+                        <div class="inst-range">0% – 100%</div>
+                    </div>
+
+                    <!-- Water Yield: Tank fill -->
+                    <div class="instrument-card highlight" id="card-water">
+                        <h3 class="inst-label">Water Yield</h3>
+                        <div class="tank-wrap">
+                            <svg class="tank-svg" viewBox="0 0 80 160" xmlns="http://www.w3.org/2000/svg">
+                                <!-- tank outline -->
+                                <rect x="10" y="10" width="60" height="130" rx="8" fill="rgba(255,255,255,0.05)" stroke="rgba(59,130,246,0.5)" stroke-width="2"/>
+                                <!-- water fill (clip from bottom) -->
+                                <clipPath id="waterClip">
+                                    <rect id="water-clip-rect" x="10" y="90" width="60" height="50" rx="4"/>
+                                </clipPath>
+                                <rect x="10" y="10" width="60" height="130" rx="8" fill="url(#waterGrad)" clip-path="url(#waterClip)"/>
+                                <!-- wave overlay -->
+                                <path id="wave-path" d="M10 90 Q25 85 40 90 Q55 95 70 90 L70 140 L10 140 Z" fill="rgba(255,255,255,0.15)" clip-path="url(#waterClip)"/>
+                                <!-- tick lines & labels -->
+                                <line x1="70" y1="18" x2="78" y2="18" stroke="rgba(255,255,255,0.4)" stroke-width="1"/>
+                                <text x="75" y="15" fill="rgba(255,255,255,0.8)" font-size="9" font-weight="bold">100</text>
+                                <line x1="70" y1="44" x2="78" y2="44" stroke="rgba(255,255,255,0.4)" stroke-width="1"/>
+                                <text x="75" y="41" fill="rgba(255,255,255,0.8)" font-size="9" font-weight="bold">80</text>
+                                <line x1="70" y1="70" x2="78" y2="70" stroke="rgba(255,255,255,0.4)" stroke-width="1"/>
+                                <text x="75" y="67" fill="rgba(255,255,255,0.8)" font-size="9" font-weight="bold">60</text>
+                                <line x1="70" y1="96" x2="78" y2="96" stroke="rgba(255,255,255,0.4)" stroke-width="1"/>
+                                <text x="75" y="93" fill="rgba(255,255,255,0.8)" font-size="9" font-weight="bold">40</text>
+                                <line x1="70" y1="122" x2="78" y2="122" stroke="rgba(255,255,255,0.4)" stroke-width="1"/>
+                                <text x="75" y="119" fill="rgba(255,255,255,0.8)" font-size="9" font-weight="bold">20</text>
+                                <!-- nozzle at bottom -->
+                                <rect x="28" y="140" width="24" height="8" rx="3" fill="rgba(59,130,246,0.5)"/>
+                                <defs>
+                                    <linearGradient id="waterGrad" x1="0" y1="0" x2="0" y2="1">
+                                        <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.9"/>
+                                        <stop offset="100%" stop-color="#1e40af" stop-opacity="0.95"/>
+                                    </linearGradient>
+                                </defs>
+                            </svg>
+                        </div>
+                        <div class="inst-value"><span id="val-water">--</span><span class="unit">ml/hr</span></div>
+                        <div class="inst-range">0 – 100 ml/hr</div>
+                    </div>
+                </section>
+
+                <h2 class="section-title">Environmental Features (Sensor Inputs)</h2>
+                <section class="instrument-grid">
+
+                    <!-- Temperature: Thermometer -->
+                    <div class="instrument-card" id="card-temp">
+                        <h3 class="inst-label">Temperature</h3>
+                        <div class="thermometer-wrap">
+                            <svg class="thermometer-svg" viewBox="0 0 60 220" xmlns="http://www.w3.org/2000/svg">
+                                <!-- tube outline -->
+                                <rect x="22" y="10" width="16" height="160" rx="8" fill="rgba(255,255,255,0.07)" stroke="rgba(255,255,255,0.2)" stroke-width="1.5"/>
+                                <!-- mercury fill (animated via JS: y and height) -->
+                                <rect id="therm-fill-temp" x="26" y="100" width="8" height="70" rx="4" fill="url(#thermGradTemp)"/>
+                                <!-- bulb -->
+                                <circle cx="30" cy="185" r="14" fill="url(#thermGradTemp)" stroke="rgba(255,255,255,0.2)" stroke-width="1.5"/>
+                                <!-- tick marks & labels -->
+                                <line x1="38" y1="20" x2="45" y2="20" stroke="rgba(255,255,255,0.4)" stroke-width="1"/>
+                                <text x="48" y="24" fill="rgba(255,255,255,0.8)" font-size="9" font-weight="bold">50</text>
+                                <line x1="38" y1="48" x2="43" y2="48" stroke="rgba(255,255,255,0.4)" stroke-width="1"/>
+                                <text x="48" y="52" fill="rgba(255,255,255,0.8)" font-size="9" font-weight="bold">40</text>
+                                <line x1="38" y1="76" x2="43" y2="76" stroke="rgba(255,255,255,0.4)" stroke-width="1"/>
+                                <text x="48" y="80" fill="rgba(255,255,255,0.8)" font-size="9" font-weight="bold">30</text>
+                                <line x1="38" y1="104" x2="43" y2="104" stroke="rgba(255,255,255,0.4)" stroke-width="1"/>
+                                <text x="48" y="108" fill="rgba(255,255,255,0.8)" font-size="9" font-weight="bold">20</text>
+                                <line x1="38" y1="132" x2="43" y2="132" stroke="rgba(255,255,255,0.4)" stroke-width="1"/>
+                                <text x="48" y="136" fill="rgba(255,255,255,0.8)" font-size="9" font-weight="bold">10</text>
+                                <line x1="38" y1="160" x2="45" y2="160" stroke="rgba(255,255,255,0.4)" stroke-width="1"/>
+                                <text x="48" y="164" fill="rgba(255,255,255,0.8)" font-size="9" font-weight="bold">0</text>
+                                <defs>
+                                    <linearGradient id="thermGradTemp" x1="0" y1="1" x2="0" y2="0">
+                                        <stop offset="0%" stop-color="#f97316"/>
+                                        <stop offset="100%" stop-color="#fbbf24"/>
+                                    </linearGradient>
+                                </defs>
+                            </svg>
+                        </div>
+                        <div class="inst-value"><span id="val-temp">--</span><span class="unit">°C</span></div>
+                        <div class="inst-range">0°C – 50°C</div>
+                    </div>
+
+                    <!-- Humidity: Arc Gauge -->
+                    <div class="instrument-card" id="card-humidity">
+                        <h3 class="inst-label">Humidity</h3>
+                        <div class="gauge-wrap">
+                            <svg class="arc-gauge-svg" viewBox="0 0 160 100" xmlns="http://www.w3.org/2000/svg">
+                                <!-- background arc -->
+                                <path d="M 15 95 A 65 65 0 0 1 145 95" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="12" stroke-linecap="round"/>
+                                <!-- colored arc -->
+                                <path id="arc-humidity" d="M 15 95 A 65 65 0 0 1 145 95" fill="none" stroke="url(#humGrad)" stroke-width="12" stroke-linecap="round"
+                                      stroke-dasharray="204" stroke-dashoffset="204"/>
+                                <!-- needle base -->
+                                <circle cx="80" cy="95" r="6" fill="#38bdf8"/>
+                                <!-- needle line rotated via JS transform-origin 80 95 -->
+                                <line id="needle-humidity" x1="80" y1="95" x2="80" y2="35" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round"
+                                      transform="rotate(-90 80 95)"/>
+                                <!-- Scale labels along arc -->
+                                <text x="12" y="98" fill="rgba(255,255,255,0.7)" font-size="10" font-weight="bold">0</text>
+                                <text x="25" y="52" fill="rgba(255,255,255,0.7)" font-size="10" font-weight="bold">25</text>
+                                <text x="75" y="22" fill="rgba(255,255,255,0.7)" font-size="10" font-weight="bold">50</text>
+                                <text x="125" y="52" fill="rgba(255,255,255,0.7)" font-size="10" font-weight="bold">75</text>
+                                <text x="138" y="98" fill="rgba(255,255,255,0.7)" font-size="10" font-weight="bold">100</text>
+                                <defs>
+                                    <linearGradient id="humGrad" x1="0" y1="0" x2="1" y2="0">
+                                        <stop offset="0%" stop-color="#06b6d4"/>
+                                        <stop offset="100%" stop-color="#3b82f6"/>
+                                    </linearGradient>
+                                </defs>
+                            </svg>
+                        </div>
+                        <div class="inst-value"><span id="val-humidity">--</span><span class="unit">%</span></div>
+                        <div class="inst-range">0% – 100%</div>
+                    </div>
+
+                    <!-- Dew Point: Thermometer (blue) -->
+                    <div class="instrument-card" id="card-dewpoint">
+                        <h3 class="inst-label">Dew Point</h3>
+                        <div class="thermometer-wrap">
+                            <svg class="thermometer-svg" viewBox="0 0 60 220" xmlns="http://www.w3.org/2000/svg">
+                                <rect x="22" y="10" width="16" height="160" rx="8" fill="rgba(255,255,255,0.07)" stroke="rgba(255,255,255,0.2)" stroke-width="1.5"/>
+                                <rect id="therm-fill-dew" x="26" y="100" width="8" height="70" rx="4" fill="url(#thermGradDew)"/>
+                                <circle cx="30" cy="185" r="14" fill="url(#thermGradDew)" stroke="rgba(255,255,255,0.2)" stroke-width="1.5"/>
+                                <!-- tick marks & labels -->
+                                <line x1="38" y1="160" x2="45" y2="160" stroke="rgba(255,255,255,0.4)" stroke-width="1"/>
+                                <text x="48" y="164" fill="rgba(255,255,255,0.8)" font-size="9" font-weight="bold">0</text>
+                                <line x1="38" y1="132" x2="43" y2="132" stroke="rgba(255,255,255,0.4)" stroke-width="1"/>
+                                <text x="48" y="136" fill="rgba(255,255,255,0.8)" font-size="9" font-weight="bold">10</text>
+                                <line x1="38" y1="104" x2="43" y2="104" stroke="rgba(255,255,255,0.4)" stroke-width="1"/>
+                                <text x="48" y="108" fill="rgba(255,255,255,0.8)" font-size="9" font-weight="bold">20</text>
+                                <line x1="38" y1="76" x2="43" y2="76" stroke="rgba(255,255,255,0.4)" stroke-width="1"/>
+                                <text x="48" y="80" fill="rgba(255,255,255,0.8)" font-size="9" font-weight="bold">30</text>
+                                <line x1="38" y1="48" x2="43" y2="48" stroke="rgba(255,255,255,0.4)" stroke-width="1"/>
+                                <text x="48" y="52" fill="rgba(255,255,255,0.8)" font-size="9" font-weight="bold">40</text>
+                                <defs>
+                                    <linearGradient id="thermGradDew" x1="0" y1="1" x2="0" y2="0">
+                                        <stop offset="0%" stop-color="#06b6d4"/>
+                                        <stop offset="100%" stop-color="#38bdf8"/>
+                                    </linearGradient>
+                                </defs>
+                            </svg>
+                        </div>
+                        <div class="inst-value"><span id="val-dewpoint">--</span><span class="unit">°C</span></div>
+                        <div class="inst-range">0°C – 40°C</div>
+                    </div>
+
+                    <!-- Pressure: Circular Speedometer Dial -->
+                    <div class="instrument-card" id="card-pressure">
+                        <h3 class="inst-label">Pressure</h3>
+                        <div class="gauge-wrap">
+                            <svg class="arc-gauge-svg" viewBox="0 0 160 100" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M 15 95 A 65 65 0 0 1 145 95" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="12" stroke-linecap="round"/>
+                                <path id="arc-pressure" d="M 15 95 A 65 65 0 0 1 145 95" fill="none" stroke="url(#pressGrad)" stroke-width="12" stroke-linecap="round"
+                                      stroke-dasharray="204" stroke-dashoffset="204"/>
+                                <circle cx="80" cy="95" r="6" fill="#a855f7"/>
+                                <line id="needle-pressure" x1="80" y1="95" x2="80" y2="35" stroke="#a855f7" stroke-width="2.5" stroke-linecap="round"
+                                      transform="rotate(-90 80 95)"/>
+                                <!-- Scale labels along arc -->
+                                <text x="10" y="98" fill="rgba(255,255,255,0.7)" font-size="9" font-weight="bold">960</text>
+                                <text x="35" y="55" fill="rgba(255,255,255,0.7)" font-size="9" font-weight="bold">980</text>
+                                <text x="72" y="25" fill="rgba(255,255,255,0.7)" font-size="9" font-weight="bold">1000</text>
+                                <text x="110" y="55" fill="rgba(255,255,255,0.7)" font-size="9" font-weight="bold">1020</text>
+                                <text x="135" y="98" fill="rgba(255,255,255,0.7)" font-size="9" font-weight="bold">1040</text>
+                                <defs>
+                                    <linearGradient id="pressGrad" x1="0" y1="0" x2="1" y2="0">
+                                        <stop offset="0%" stop-color="#8b5cf6"/>
+                                        <stop offset="100%" stop-color="#ec4899"/>
+                                    </linearGradient>
+                                </defs>
+                            </svg>
+                        </div>
+                        <div class="inst-value"><span id="val-pressure">--</span><span class="unit">hPa</span></div>
+                        <div class="inst-range">960 – 1040 hPa</div>
+                    </div>
+
+
+                    <!-- Δ Dew Point: Vertical bar -->
+                    <div class="instrument-card" id="card-ddp">
+                        <h3 class="inst-label">Δ Dew Point</h3>
+                        <div class="vbar-wrap">
+                            <svg class="vbar-svg" viewBox="0 0 70 180" xmlns="http://www.w3.org/2000/svg">
+                                <!-- bg bar -->
+                                <rect x="20" y="10" width="30" height="140" rx="6" fill="rgba(255,255,255,0.07)" stroke="rgba(255,255,255,0.15)" stroke-width="1.5"/>
+                                <!-- fill bar -->
+                                <rect id="vbar-fill-ddp" x="24" y="80" width="22" height="66" rx="4" fill="url(#ddpGrad)"/>
+                                <!-- value marker line -->
+                                <rect id="vbar-marker-ddp" x="16" y="80" width="38" height="3" rx="1.5" fill="#f59e0b"/>
+                                <!-- ticks -->
+                                <line x1="50" y1="18" x2="58" y2="18" stroke="rgba(255,255,255,0.3)" stroke-width="1"/>
+                                <line x1="50" y1="50" x2="58" y2="50" stroke="rgba(255,255,255,0.3)" stroke-width="1"/>
+                                <line x1="50" y1="82" x2="58" y2="82" stroke="rgba(255,255,255,0.3)" stroke-width="1"/>
+                                <line x1="50" y1="114" x2="58" y2="114" stroke="rgba(255,255,255,0.3)" stroke-width="1"/>
+                                <line x1="50" y1="144" x2="58" y2="144" stroke="rgba(255,255,255,0.3)" stroke-width="1"/>
+                                <!-- Scale labels along tube -->
+                                <text x="50" y="18" fill="rgba(255,255,255,0.8)" font-size="10" font-weight="bold" transform="translate(10,0)">20</text>
+                                <text x="50" y="82" fill="rgba(255,255,255,0.8)" font-size="10" font-weight="bold" transform="translate(10,0)">10</text>
+                                <text x="50" y="148" fill="rgba(255,255,255,0.8)" font-size="10" font-weight="bold" transform="translate(10,0)">0</text>
+                                <defs>
+                                    <linearGradient id="ddpGrad" x1="0" y1="1" x2="0" y2="0">
+                                        <stop offset="0%" stop-color="#f59e0b"/>
+                                        <stop offset="100%" stop-color="#fcd34d"/>
+                                    </linearGradient>
+                                </defs>
+                            </svg>
+                        </div>
+                        <div class="inst-value"><span id="val-ddp">--</span><span class="unit">°C</span></div>
+                        <div class="inst-range">0°C – 20°C</div>
+                    </div>
+
+                    <!-- SatVP: Pressure Dial -->
+                    <div class="instrument-card" id="card-satvp">
+                        <h3 class="inst-label">SatVP</h3>
+                        <div class="gauge-wrap">
+                            <svg class="arc-gauge-svg" viewBox="0 0 160 100" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M 15 95 A 65 65 0 0 1 145 95" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="12" stroke-linecap="round"/>
+                                <path id="arc-satvp" d="M 15 95 A 65 65 0 0 1 145 95" fill="none" stroke="url(#satvpGrad)" stroke-width="12" stroke-linecap="round"
+                                      stroke-dasharray="204" stroke-dashoffset="204"/>
+                                <circle cx="80" cy="95" r="6" fill="#ef4444"/>
+                                <line id="needle-satvp" x1="80" y1="95" x2="80" y2="35" stroke="#ef4444" stroke-width="2.5" stroke-linecap="round"
+                                      transform="rotate(-90 80 95)"/>
+                                <!-- Scale labels along arc -->
+                                <text x="12" y="98" fill="rgba(255,255,255,0.7)" font-size="9" font-weight="bold">10</text>
+                                <text x="25" y="52" fill="rgba(255,255,255,0.7)" font-size="9" font-weight="bold">22</text>
+                                <text x="75" y="22" fill="rgba(255,255,255,0.7)" font-size="9" font-weight="bold">35</text>
+                                <text x="125" y="52" fill="rgba(255,255,255,0.7)" font-size="9" font-weight="bold">48</text>
+                                <text x="138" y="98" fill="rgba(255,255,255,0.7)" font-size="9" font-weight="bold">60</text>
+                                <defs>
+                                    <linearGradient id="satvpGrad" x1="0" y1="0" x2="1" y2="0">
+                                        <stop offset="0%" stop-color="#fbbf24"/>
+                                        <stop offset="100%" stop-color="#ef4444"/>
+                                    </linearGradient>
+                                </defs>
+                            </svg>
+                        </div>
+                        <div class="inst-value"><span id="val-satvp">--</span><span class="unit">hPa</span></div>
+                        <div class="inst-range">10 – 60 hPa</div>
+                    </div>
+
+                    <!-- Vapor Pressure: Pressure Dial -->
+                    <div class="instrument-card" id="card-vp">
+                        <h3 class="inst-label">Vapor Pressure</h3>
+                        <div class="gauge-wrap">
+                            <svg class="arc-gauge-svg" viewBox="0 0 160 100" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M 15 95 A 65 65 0 0 1 145 95" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="12" stroke-linecap="round"/>
+                                <path id="arc-vp" d="M 15 95 A 65 65 0 0 1 145 95" fill="none" stroke="url(#vpGrad)" stroke-width="12" stroke-linecap="round"
+                                      stroke-dasharray="204" stroke-dashoffset="204"/>
+                                <circle cx="80" cy="95" r="6" fill="#8b5cf6"/>
+                                <line id="needle-vp" x1="80" y1="95" x2="80" y2="35" stroke="#8b5cf6" stroke-width="2.5" stroke-linecap="round"
+                                      transform="rotate(-90 80 95)"/>
+                                <!-- Scale labels along arc -->
+                                <text x="12" y="98" fill="rgba(255,255,255,0.7)" font-size="9" font-weight="bold">5</text>
+                                <text x="25" y="52" fill="rgba(255,255,255,0.7)" font-size="9" font-weight="bold">14</text>
+                                <text x="75" y="22" fill="rgba(255,255,255,0.7)" font-size="9" font-weight="bold">23</text>
+                                <text x="125" y="52" fill="rgba(255,255,255,0.7)" font-size="9" font-weight="bold">32</text>
+                                <text x="138" y="98" fill="rgba(255,255,255,0.7)" font-size="9" font-weight="bold">40</text>
+                                <defs>
+                                    <linearGradient id="vpGrad" x1="0" y1="0" x2="1" y2="0">
+                                        <stop offset="0%" stop-color="#6366f1"/>
+                                        <stop offset="100%" stop-color="#8b5cf6"/>
+                                    </linearGradient>
+                                </defs>
+                            </svg>
+                        </div>
+                        <div class="inst-value"><span id="val-vp">--</span><span class="unit">hPa</span></div>
+                        <div class="inst-range">5 – 40 hPa</div>
+                    </div>
+
+                    <!-- Absolute Humidity: Water drop fill -->
+                    <div class="instrument-card" id="card-ah">
+                        <h3 class="inst-label">Absolute Humidity</h3>
+                        <div class="drop-wrap">
+                            <svg class="drop-svg" viewBox="0 0 100 160" xmlns="http://www.w3.org/2000/svg">
+                                <defs>
+                                    <clipPath id="dropClip">
+                                        <!-- water drop shape as clip -->
+                                        <path d="M50 10 C50 10 15 70 15 100 A35 35 0 0 0 85 100 C85 70 50 10 50 10 Z"/>
+                                    </clipPath>
+                                    <linearGradient id="dropGrad" x1="0" y1="0" x2="0" y2="1">
+                                        <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.85"/>
+                                        <stop offset="100%" stop-color="#1e40af" stop-opacity="0.95"/>
+                                    </linearGradient>
+                                </defs>
+                                <!-- drop outline -->
+                                <path d="M50 10 C50 10 15 70 15 100 A35 35 0 0 0 85 100 C85 70 50 10 50 10 Z"
+                                      fill="rgba(255,255,255,0.05)" stroke="rgba(56,189,248,0.5)" stroke-width="2"/>
+                                <!-- fill layer clipped to drop shape -->
+                                <rect id="drop-fill-ah" x="15" y="100" width="70" height="0" fill="url(#dropGrad)" clip-path="url(#dropClip)"/>
+                                <!-- Scale labels -->
+                                <text x="50" y="15" text-anchor="middle" fill="rgba(255,255,255,0.8)" font-size="10" font-weight="bold">30</text>
+                                <text x="50" y="80" text-anchor="middle" fill="rgba(255,255,255,0.8)" font-size="10" font-weight="bold">15</text>
+                                <text x="50" y="150" text-anchor="middle" fill="rgba(255,255,255,0.8)" font-size="10" font-weight="bold">0</text>
+                                <!-- glare -->
+                                <ellipse cx="38" cy="65" rx="7" ry="12" fill="rgba(255,255,255,0.15)" transform="rotate(-20 38 65)"/>
+                            </svg>
+                        </div>
+                        <div class="inst-value"><span id="val-ah">--</span><span class="unit">g/m³</span></div>
+                        <div class="inst-range">0 – 30 g/m³</div>
+                    </div>
+
+                </section>
+            </div>
+
+            <!-- PAGE 2: Graphs -->
+            <div id="graphs-page" class="page">
+                <header class="page-header">
+                    <h1>Data Visualization &amp; Analysis</h1>
+                    <p>Live predictive modeling and sensor historical data</p>
+                </header>
+                
+                <section class="charts-grid">
+                    <div class="chart-container full-width">
+                        <h2>Graph 1: Raw Sensor Readings</h2>
+                        <canvas id="rawSensorChart"></canvas>
+                    </div>
+                    <div class="chart-container full-width">
+                        <h2>Graph 2: Engineered Features</h2>
+                        <canvas id="engFeaturesChart"></canvas>
+                    </div>
+                    <div class="chart-container">
+                        <h2>Graph 3: Predicted Efficiency</h2>
+                        <canvas id="efficiencyChart"></canvas>
+                    </div>
+                    <div class="chart-container">
+                        <h2>Graph 4: Predicted Water Harvest Rate</h2>
+                        <canvas id="waterChart"></canvas>
+                    </div>
+                </section>
+                
+                <h2 class="section-title">Trade-Off Analysis (vs Outputs)</h2>
+                <section class="charts-grid scatter-grid">
+                    <div class="chart-container">
+                        <h2>Graph 5: ΔDP vs Outputs</h2>
+                        <canvas id="scatterDDP"></canvas>
+                    </div>
+                    <div class="chart-container">
+                        <h2>Graph 6: SatVP vs Outputs</h2>
+                        <canvas id="scatterSatVP"></canvas>
+                    </div>
+                    <div class="chart-container">
+                        <h2>Graph 7: VP vs Outputs</h2>
+                        <canvas id="scatterVP"></canvas>
+                    </div>
+                    <div class="chart-container">
+                        <h2>Graph 8: AH vs Outputs</h2>
+                        <canvas id="scatterAH"></canvas>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+    <script src="js/main.js"></script>
+</body>
+</html>
